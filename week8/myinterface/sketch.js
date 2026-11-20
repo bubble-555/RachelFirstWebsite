@@ -1,5 +1,6 @@
-// DON'T TOUCH ME! — first prototype
-// Uses ml5 HandPose to control a playful creature without a mouse.
+// DON'T TOUCH ME! — organic orbit prototype
+// Open hand: approach -> touch -> follow the palm for 2s -> slowly split into five liquid figures.
+// Fist: startled -> escape -> hide. No hand: wander.
 
 let video;
 let handPose;
@@ -18,8 +19,17 @@ let modeStart = 0;
 let escapeDirection = 1;
 let creatureSize = 52;
 
-// p5.js 1.x loads ml5 HandPose in preload().
-// This fixes the first-test problem where the screen stayed at NO HAND.
+let orbitAngle = 0;
+let orbitRadius = 72;
+const touchDistance = 48;
+
+// Hidden layer where the organic figures are drawn before being melted together.
+let gooLayer;
+let orbitGrow = 0;       // 0 = round creature, 1 = fully formed figures (eased)
+let orbitProgress = 0;   // raw 0-1 timer behind orbitGrow
+const followTime = 2000; // ms the creature rides on the palm before it starts to change
+const morphTime = 3500;  // ms the change from circle to figures takes
+
 function preload() {
   handPose = ml5.handPose();
 }
@@ -28,7 +38,8 @@ function setup() {
   let canvas = createCanvas(760, 500);
   canvas.parent("game");
 
-  // Keep the camera at a standard 4:3 resolution.
+  gooLayer = createGraphics(380, 380);
+
   video = createCapture(VIDEO);
   video.size(640, 480);
   video.hide();
@@ -46,8 +57,8 @@ function gotHands(results) {
 
 function draw() {
   background(255);
-  drawGuideLines();
   updateGesture();
+  drawGuideLines();
   updateCreature();
   drawCreature();
   drawWebcamPreview();
@@ -60,7 +71,6 @@ function updateGesture() {
   if (hands.length > 0 && hands[0].keypoints) {
     let k = hands[0].keypoints;
     let wrist = k[0];
-    // Average palm landmarks to locate the hand.
     let anchors = [0, 5, 9, 13, 17];
     let x = 0;
     let y = 0;
@@ -68,12 +78,11 @@ function updateGesture() {
       x += k[i].x;
       y += k[i].y;
     }
-    // Mirror X and scale camera coordinates to the larger game canvas.
+
+    // Mirror hand position to match the webcam preview.
     palmX = width - (x / anchors.length) * (width / video.width);
     palmY = (y / anchors.length) * (height / video.height);
 
-    // Compare fingertips with middle finger joints relative to the wrist.
-    // An extended finger's tip is farther from the wrist than its PIP joint.
     let tips = [8, 12, 16, 20];
     let joints = [6, 10, 14, 18];
     let extended = 0;
@@ -88,7 +97,7 @@ function updateGesture() {
     else detected = "Unclear";
   }
 
-  // Simple smoothing stops jitter from changing the interaction too quickly.
+  // Smooth accidental one-frame classification changes.
   if (detected === rawGesture) sameGestureFrames++;
   else {
     rawGesture = detected;
@@ -98,7 +107,6 @@ function updateGesture() {
 }
 
 function updateCreature() {
-  // The fist triggers one complete escape sequence.
   if (gesture === "Fist" &&
       mode !== "STARTLED" && mode !== "ESCAPE" && mode !== "HIDDEN") {
     mode = "STARTLED";
@@ -107,7 +115,6 @@ function updateCreature() {
   }
 
   if (mode === "STARTLED") {
-    // Freeze and tremble before running away.
     creatureX += random(-2.5, 2.5);
     creatureY += random(-2.5, 2.5);
     if (millis() - modeStart > 350) {
@@ -119,36 +126,60 @@ function updateCreature() {
     let speed = min(25, 9 + elapsed / 65);
     creatureX += escapeDirection * speed;
     creatureY += sin(frameCount * 0.55) * 2;
-    if (creatureX < -70 || creatureX > width + 70) {
+    if (creatureX < -105 || creatureX > width + 105) {
       mode = "HIDDEN";
       modeStart = millis();
     }
   } else if (mode === "HIDDEN") {
-    // Stay out of sight until the fist is released.
     if (millis() - modeStart > 850 && gesture !== "Fist") {
       creatureX = escapeDirection > 0 ? -45 : width + 45;
       creatureY = height * 0.56;
       creatureAlpha = 0;
       mode = "RETURN";
     }
+  } else if (mode === "FOLLOW" && (gesture === "Open Hand" || gesture === "Unclear")) {
+    // Still a round creature: it sits on the palm and follows it around.
+    creatureAlpha = lerp(creatureAlpha, 255, 0.08);
+    creatureX = lerp(creatureX, palmX, 0.18);
+    creatureY = lerp(creatureY, palmY, 0.18);
+    if (millis() - modeStart > followTime) {
+      mode = "ORBIT";
+      orbitProgress = 0;
+      orbitGrow = 0;
+      orbitAngle = -HALF_PI;
+    }
+  } else if (mode === "ORBIT" && gesture === "Open Hand") {
+    // Slowly change from circle to figures (smooth start and end).
+    orbitProgress = min(1, orbitProgress + deltaTime / morphTime);
+    orbitGrow = orbitProgress * orbitProgress * (3 - 2 * orbitProgress);
+    // The ring follows the palm; five figures walk around it as one group.
+    orbitAngle += 0.022;   // orbit speed
+    // Keep a sensible blob position for when orbiting ends.
+    let goalX = palmX + cos(orbitAngle) * orbitRadius;
+    let goalY = palmY + sin(orbitAngle) * orbitRadius;
+    creatureX = lerp(creatureX, constrain(goalX, 30, width - 30), 0.13);
+    creatureY = lerp(creatureY, constrain(goalY, 30, height - 30), 0.13);
   } else {
-    creatureAlpha = lerp(creatureAlpha, 255, 0.035);
+    creatureAlpha = lerp(creatureAlpha, 255, 0.04);
     let goalX;
     let goalY;
 
     if (gesture === "Open Hand") {
       mode = "APPROACH";
-      // Come close to the open palm, but leave a little personal space.
-      goalX = constrain(palmX + 75, 45, width - 45);
-      goalY = constrain(palmY - 18, 55, height - 45);
+      goalX = constrain(palmX, 45, width - 45);
+      goalY = constrain(palmY, 45, height - 45);
+      if (dist(creatureX, creatureY, palmX, palmY) < touchDistance) {
+        mode = "FOLLOW";
+        modeStart = millis();
+      }
     } else {
       mode = "WANDER";
       goalX = width * 0.5 + sin(frameCount * 0.017) * 110;
       goalY = height * 0.52 + cos(frameCount * 0.021) * 60;
     }
 
-    creatureX = lerp(creatureX, goalX, 0.035);
-    creatureY = lerp(creatureY, goalY, 0.035);
+    creatureX = lerp(creatureX, goalX, 0.055);
+    creatureY = lerp(creatureY, goalY, 0.055);
   }
 }
 
@@ -159,17 +190,32 @@ function drawGuideLines() {
   for (let y = 40; y < height; y += 40) line(0, y, width, y);
 
   if (hands.length > 0) {
+    push();
     noFill();
     stroke(240, 80, 58, 135);
     strokeWeight(1.5);
-    circle(palmX, palmY, 46);
-    circle(palmX, palmY, 7);
+    if (gesture === "Open Hand") {
+      circle(palmX, palmY, 46);
+      circle(palmX, palmY, 7);
+    } else if (gesture === "Fist") {
+      rectMode(CENTER);
+      rect(palmX, palmY, 46, 46);
+      rect(palmX, palmY, 7, 7);
+    }
+    pop();
   }
 }
 
 function drawCreature() {
   if (mode === "HIDDEN") return;
 
+  // ORBIT: the organic ring is the only thing drawn.
+  if (mode === "ORBIT") {
+    drawOrbitOrganic(palmX, palmY);
+    return;
+  }
+
+  // Original tiny round creature (approach, wander, startled, escape).
   push();
   translate(creatureX, creatureY);
   let wobble = mode === "ESCAPE" ? 0.8 : 1 + sin(frameCount * 0.1) * 0.045;
@@ -177,8 +223,6 @@ function drawCreature() {
   noStroke();
   fill(15, 15, 15, creatureAlpha);
   ellipse(0, 0, creatureSize, creatureSize);
-
-  // Two tiny eyes make the black dot feel alive.
   fill(255, creatureAlpha);
   if (mode === "STARTLED" || mode === "ESCAPE") {
     ellipse(-9, -5, 7, 11);
@@ -191,18 +235,124 @@ function drawCreature() {
   pop();
 }
 
+// ---------- ORGANIC ORBIT (side view) ----------
+// The figures stand upright on a tilted ring and are seen from the side.
+// Near figures are bigger and lower, far figures smaller and higher.
+// Each body is built from soft dots; a blur + contrast pass melts them together.
+
+const ORBIT_R = 88;       // ring size
+const ORBIT_TILT = 0.38;  // 0.2 = almost side-on, 0.6 = looking down from above
+
+// Turn "angle on the ring + height above the floor" into a screen position.
+function ringPoint(a, h) {
+  let s = map(sin(a), -1, 1, 0.66, 1.16);   // depth: far = small, near = big
+  return {
+    x: cos(a) * ORBIT_R * orbitGrow,
+    y: sin(a) * ORBIT_R * ORBIT_TILT * orbitGrow - h * s * orbitGrow,
+    s: s * orbitGrow
+  };
+}
+
+// one soft dot, drifting slightly so the shape never holds still
+function gooDot(g, a, h, size, seed, t) {
+  let p = ringPoint(a, h);
+  let wx = (noise(seed, t) - 0.5) * 7 * p.s;
+  let wy = (noise(seed + 50, t) - 0.5) * 7 * p.s;
+  g.circle(p.x + wx, p.y + wy, size * 2 * p.s);
+}
+
+function drawOrbitOrganic(cx, cy) {
+  let g = gooLayer;
+  const count = 5;                 // number of figures
+  const step = TWO_PI / count;
+  let drop = 28 * orbitGrow;       // ring settles a little below the palm
+  let t = frameCount * 0.02;       // speed of the liquid motion
+
+  // faint floor ring, so the eye reads the ground plane
+  push();
+  noFill();
+  stroke(0, 55 * orbitGrow);
+  strokeWeight(1.2);
+  ellipse(cx, cy + drop, ORBIT_R * 2 * orbitGrow, ORBIT_R * 2 * ORBIT_TILT * orbitGrow);
+  pop();
+
+  g.background(255);
+  g.noStroke();
+  g.fill(0);
+  g.push();
+  g.translate(g.width / 2, g.height / 2);
+
+  // the original round creature, shrinking on the palm while the figures pull out of it
+  let rest = 1 - orbitGrow;
+  if (rest > 0.02) g.circle(0, -drop, creatureSize * rest);
+
+  let heads = [];
+  for (let i = 0; i < count; i++) {
+    let a = orbitAngle + i * step;
+    let id = i * 30;
+    let walk = t * 3 + i * 1.4;
+    let bob = abs(sin(walk)) * 3;          // body bounces with each step
+    let lean = 0.05;                       // lean into the walking direction
+
+    // legs: two columns of dots, feet lift alternately
+    for (let side of [-1, 1]) {
+      let lift = max(0, sin(walk + (side > 0 ? 0 : PI))) * 7;
+      let stride = sin(walk + (side > 0 ? 0 : PI)) * 0.07;
+      gooDot(g, a + side * 0.12 + stride, lift, 5.5, id + 1 + side, t);
+      gooDot(g, a + side * 0.11 + stride * 0.5, 11 + lift * 0.5, 6.5, id + 4 + side, t);
+    }
+
+    // hips, belly, chest
+    gooDot(g, a + lean * 0.3, 23 + bob, 10.5, id + 7, t);
+    gooDot(g, a + lean * 0.6, 37 + bob, 12.5, id + 8, t);
+    gooDot(g, a + lean, 50 + bob, 11, id + 9, t);
+
+    // arms reach along the ring toward the neighbours: join, stretch, let go
+    let reach = 0.42 + 0.10 * sin(t * 1.7 + i * 2.3);
+    for (let side of [-1, 1]) {
+      gooDot(g, a + side * step * reach * 0.33, 49 + bob, 8.5, id + 12 + side, t);
+      gooDot(g, a + side * step * reach * 0.66, 44 + bob * 0.5, 7.5, id + 15 + side, t);
+      gooDot(g, a + side * step * reach, 41, 7, id + 18 + side, t);
+    }
+
+    heads.push(ringPoint(a + lean * 1.3, 76 + bob + sin(t * 2 + i) * 1.5));
+  }
+  g.pop();
+
+  // melt the dots together and paste onto the main canvas
+  push();
+  blendMode(MULTIPLY);   // white disappears, so the grid stays visible
+  drawingContext.filter = "blur(" + (5 * pixelDensity()) + "px) contrast(30)";
+  image(g, cx - g.width / 2, cy - g.height / 2 + drop);
+  drawingContext.filter = "none";
+  blendMode(BLEND);
+  pop();
+
+  // heads: separate floating dots above each body
+  push();
+  noStroke();
+  fill(0);
+  for (let h of heads) {
+    circle(cx + h.x, cy + drop + h.y, 19 * h.s);
+  }
+  // the creature's eyes fade out as it starts to change
+  if (orbitGrow < 0.25) {
+    fill(255, 255 * (1 - orbitGrow / 0.25));
+    circle(cx - 9, cy - 4, 5);
+    circle(cx + 9, cy - 4, 5);
+  }
+  pop();
+}
+
+// ---------- UI ----------
+
 function drawWebcamPreview() {
   if (!video) return;
-  let w = 148;
-  let h = 96;
+  let w = 160;
+  let h = 120;
   let x = width - w - 20;
   let y = 24;
   push();
-  stroke(30);
-  strokeWeight(1);
-  fill(250);
-  rect(x - 4, y - 4, w + 8, h + 8);
-  // Mirror the preview so it matches the tracked palm position.
   translate(x + w, y);
   scale(-1, 1);
   image(video, 0, 0, w, h);
@@ -218,6 +368,6 @@ function drawLabels() {
   textSize(11);
   fill(115);
   text("BEHAVIOR: " + mode, 20, 51);
-  text("CAMERA", width - 165, 140);
-  text("Open palm = come closer   /   Fist = run away", 20, height - 20);
+  text("CAMERA", width - 180, 164);
+  text("Open hand = approach / touch = follow, then organic orbit / fist = escape", 20, height - 20);
 }
