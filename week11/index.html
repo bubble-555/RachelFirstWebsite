@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Breath + Distance Instrument — Wazley Wu</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#202423;font:17px/1.55 Arial,sans-serif}main{max-width:1060px;margin:auto;padding:36px clamp(20px,5vw,64px) 60px}h1{font-size:clamp(54px,9vw,106px);letter-spacing:-.075em;line-height:1;margin:38px 0 12px}p,li{max-width:68ch}iframe{border:0;aspect-ratio:16/9;width:100%;height:auto;background:#151817;display:block;border-radius:6px;max-height:70vh}figure{margin:28px 0}figure img{display:block;max-width:100%;max-height:75vh;border-radius:6px}figcaption{margin-top:8px;font:14px/1.5 monospace}h2{font-size:28px;letter-spacing:-.04em;margin:40px 0 14px}h3{font-size:21px;margin:24px 0 8px}table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px}th,td{border-top:1px solid #aaa;padding:8px 10px 8px 0;text-align:left;vertical-align:top}th{font:14px/1.5 monospace}code,pre{font-family:monospace;background:#e9e9e3;border-radius:4px}code{padding:1px 5px}pre{padding:12px;overflow-x:auto}a{color:#395dca}
+</style></head><body><main>
+
+<h1>Breath + Distance Instrument</h1>
+<p>For this assignment I built a two-channel controller with an ESP32. Two sensors send their values over serial to a Processing sketch, and each value controls different parameters of a sound and a picture. I didn't use a potentiometer or a button. Instead I used a <strong>CO2 / gas sensor</strong> (you blow on it) and a <strong>laser distance sensor</strong> (you move closer).</p>
+<p>The piece reacts to people the way my "Don't Touch Me!" project does. When you come closer, it gets louder, higher and starts to tremble. When you breathe on it, it "heats up" like a thermal camera image and then slowly cools down again.</p>
+
+<figure><iframe src="https://www.youtube-nocookie.com/embed/Kds23h-xzQ4" title="Video demonstration of the breath and distance instrument" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><figcaption>Demonstration · <a href="https://youtu.be/Kds23h-xzQ4">watch on YouTube</a></figcaption></figure>
+
+<h2>Materials</h2>
+<ul>
+  <li>Adafruit Feather ESP32 (HUZZAH32) + USB cable</li>
+  <li>JW01 CO2 sensor module (semiconductor gas sensor, UART output)</li>
+  <li>VL53L0X laser distance sensor (I2C)</li>
+  <li>1kΩ and 2kΩ resistors (voltage divider)</li>
+  <li>Breadboard and jumper wires</li>
+  <li>A cardboard box (planned, see below)</li>
+  <li>Software: Arduino IDE (Pololu VL53L0X library) and Processing (Sound library)</li>
+</ul>
+
+<h2>Choosing the sensors</h2>
+<p>My kit had a joystick, an ultrasonic sensor, a laser distance sensor, a flame sensor, a metal touch sensor, a tilt switch and an unknown green board. A joystick is basically two potentiometers and a button, so I didn't use it. The green board turned out to be a <strong>JW01 CO2 sensor</strong>. It reacts to breath and other gases, which felt like a new way to interact with a computer, so I decided to use it. For the second channel I chose the <strong>VL53L0X laser sensor</strong>, because it is fast and stable.</p>
+
+<figure>
+  <img src="images/sensors.jpg" alt="The VL53L0X laser distance sensor and the JW01 CO2 sensor">
+  <figcaption>The two sensors: VL53L0X laser distance sensor (left) and JW01 CO2 sensor (right).</figcaption>
+</figure>
+
+<h2>Wiring</h2>
+<table>
+  <tr><th>Sensor pin</th><th>Feather ESP32</th></tr>
+  <tr><td>JW01 +5</td><td>USB pin (5V from the USB cable)</td></tr>
+  <tr><td>JW01 G</td><td>GND</td></tr>
+  <tr><td>JW01 B (TX)</td><td>1kΩ → GPIO 27, with 2kΩ from GPIO 27 to GND</td></tr>
+  <tr><td>JW01 A</td><td>not connected</td></tr>
+  <tr><td>VL53L0X VIN</td><td>3V</td></tr>
+  <tr><td>VL53L0X GND</td><td>GND</td></tr>
+  <tr><td>VL53L0X SCL / SDA</td><td>SCL / SDA</td></tr>
+</table>
+<p>The JW01 needs 5V, but the Feather has no pin labeled "5V". The pin called <strong>USB</strong> gives 5V while the board is plugged in. The sensor's data pin may output 5V, and the ESP32 only accepts 3.3V. To be safe, I used a <strong>voltage divider</strong> (1kΩ and 2kΩ) to bring the signal down to about 3.3V.</p>
+
+<figure>
+  <img src="images/breadboard.jpg" alt="Breadboard with the Feather ESP32, resistors and sensor wires">
+  <figcaption>The breadboard: Feather ESP32, the voltage divider, and the wires to both sensors.</figcaption>
+</figure>
+
+<h2>Step 1: Testing the CO2 sensor on its own</h2>
+<p>First I tested only the CO2 sensor to see if its numbers were useful. The JW01 doesn't output an analog voltage. It sends 6-byte messages over serial: a start byte <code>0x2C</code>, the CO2 value (high byte × 256 + low byte), and a checksum. I wrote a small test sketch that reads these messages and prints the value to the Serial Plotter.</p>
+<p>At first the monitor only showed "No data". The power was fine (the metal cap of the sensor got warm), so the problem was the signal wire. The RX pin label on my board is tiny and hard to find. I moved the wire to <strong>GPIO 27</strong>, which is clearly labeled, and changed one line in the code. After that the numbers came in.</p>
+<p>In my room the value sat at about <strong>340</strong>. When I blew on it, or even talked near it, the line went up. Then it went back down slowly.</p>
+
+<h2>Step 2: Two channels to Processing</h2>
+<p>The ESP32 reads both sensors and sends one line about every 10 ms:</p>
+<pre>342,2000
+342,640
+355,210</pre>
+<p>The first number is the CO2 reading, and the second is the distance in millimeters. 2000 means nothing is in front of the sensor. In Processing, <code>bufferUntil('\n')</code> waits for a full line, and <code>serialEvent()</code> splits it at the comma into two values. This is the same multi-channel idea as my 4-button drum machine from last class, but with continuous values instead of 0/1.</p>
+
+<h2>Step 3: Mapping the values</h2>
+<table>
+  <tr><th>Sensor</th><th>Controls</th><th>Why</th></tr>
+  <tr><td>Laser distance</td><td><strong>Volume</strong>: silent when far, louder as you come closer<br><strong>Pitch</strong>: higher when closer (220 Hz → 880 Hz)<br><strong>Shaking</strong>: the picture trembles more the closer you get</td><td>The laser reacts instantly, so it works well for sound. It feels like the piece notices you and gets nervous.</td></tr>
+  <tr><td>Breath (CO2)</td><td><strong>Thermal-camera picture</strong>: cold blue/purple → red → orange → yellow</td><td>The CO2 value changes slowly, over a few seconds. That suits a slow "heat up and cool down" picture better than something that should react immediately.</td></tr>
+</table>
+
+<h3>A baseline instead of fixed numbers</h3>
+<p>The CO2 level in my room is probably different from the classroom, which may be higher with more people. So the sketch doesn't use fixed numbers. For the first 3 seconds it measures the room's normal level as a <strong>baseline</strong>. After that it only looks at how far the value rises above that baseline. Pressing <code>b</code> measures the baseline again, for example after moving to the classroom.</p>
+
+<h2>Step 4: Adjusting the look</h2>
+<ul>
+  <li><strong>Cooling was too slow.</strong> After I blew on the sensor, the picture stayed hot for too long, so I made it cool down about three times faster.</li>
+  <li><strong>It looked like a mosaic.</strong> The first version drew the picture as square blocks. I changed it so every pixel blends the colors around it, which gives smooth gradients.</li>
+  <li><strong>Distance only controlled sound.</strong> That was hard to notice, so I added shaking. The closer you get, the more the picture trembles and the faster the colors drift.</li>
+  <li><strong>No color change after blowing.</strong> Once, blowing didn't turn the picture red. The baseline had been measured while the air around the sensor was still full of breath. Waiting a minute and pressing <code>b</code> fixed it.</li>
+</ul>
+
+<figure>
+  <img src="images/result-cold.jpg" alt="The picture in its cold blue and purple state">
+  <figcaption>Cold state: nobody is breathing on the sensor. CO2 430, baseline about 470, heat 0.00.</figcaption>
+</figure>
+<figure>
+  <img src="images/result-hot.jpg" alt="The picture turning orange after blowing on the sensor">
+  <figcaption>After I blow on the sensor, CO2 rises to 654 and the picture turns orange (heat 0.63).</figcaption>
+</figure>
+<figure>
+  <img src="images/result-hot2.jpg" alt="The picture at its hottest, yellow in the middle">
+  <figcaption>At CO2 712 the middle turns yellow, the hottest color (heat 0.81).</figcaption>
+</figure>
+<figure>
+  <img src="images/result-cooling.jpg" alt="The picture cooling back towards red and purple">
+  <figcaption>Cooling down: the yellow fades and the edges return to purple.</figcaption>
+</figure>
+<p>The baseline in this test was about 470, higher than the 340 I saw earlier in the day. This is exactly why the sketch measures a baseline every time instead of using a fixed number.</p>
+
+<h2>Problems &amp; fixes</h2>
+<ul>
+  <li><strong>Finding the right pins:</strong> the Feather's labels are very small. The USB pin is the 5V supply, and SCL/SDA are the last two pins on the side away from the USB port.</li>
+  <li><strong>"No data" from the CO2 sensor:</strong> I moved the signal from the RX pin to GPIO 27.</li>
+  <li><strong>"Duplicate field" error in Processing:</strong> there were two .pde files in the same sketch folder. Processing joins all files in a folder, so I removed the old one.</li>
+  <li><strong>Loose wires:</strong> the female jumper wire on the CO2 sensor kept falling off. A different, tighter jumper wire helped, and I tied the wires together with a spare one.</li>
+  <li><strong>Serial port busy:</strong> Processing can't connect while the Arduino Serial Monitor is open, so I had to close the monitor first.</li>
+</ul>
+
+<h2>The box (planned, but not used yet)</h2>
+<p>The bare sensors looked messy, so I wanted to put everything in a cardboard box. I cut two windows into a box: one for the laser sensor, and one for the CO2 sensor's mesh cap so people could blow on it.</p>
+<p>In the end I didn't use the box. The female jumper wires on the CO2 sensor were too loose. The sensor has bent pins that can't go into the breadboard, so it has to hang on jumper wires, and every time I moved the setup into the box, a wire slipped off and the readings stopped. I tried tighter jumper wires and tying the wires together with a spare one, but I couldn't hold it in place reliably without tape or hot glue. A working instrument mattered more than a nice box, so for the demo I left everything flat on the table.</p>
+<p>Next time I would solder the wires to the CO2 sensor, or fix the connectors with hot glue, and then build the box.</p>
+<figure>
+  <img src="images/box.jpg" alt="A red cardboard box with two windows cut for the sensors">
+  <figcaption>The box I prepared, with two windows cut for the sensors.</figcaption>
+</figure>
+
+<h2>Code</h2>
+<ul>
+  <li><a href="code/co2_laser.ino">ESP32 code (co2_laser.ino)</a></li>
+  <li><a href="code/breath_theremin.pde">Processing sketch (breath_theremin.pde)</a></li>
+</ul>
+
+</main></body></html>
