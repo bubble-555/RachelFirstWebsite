@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Every Question Leaves a Scar — Ecological Host / V3</title>
+<style>
+:root{--bg:#12100d;--edge:#4b453c;--panel:#1e1b17;--cream:#d9cdb6;--text:#d1cabd;--muted:#968e80;--amber:#c49759;--water:#a7ada5;--carbon:#a39b8b}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:13px/1.5 Georgia,Times,serif}button,textarea,input{font:inherit}button{cursor:pointer}button:focus-visible,textarea:focus-visible{outline:2px solid #f4cba3;outline-offset:3px}button:disabled{opacity:.55;cursor:wait}a{color:#dfc59b}.eyebrow{font-size:10px;letter-spacing:.23em;font-weight:700;text-transform:uppercase;color:#b7b5a8}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.07em}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--edge);min-height:61px;background:#1d1a17}header .brand{letter-spacing:.15em;font-size:11px;font-weight:700}header .separator{color:#697068;margin:0 8px}header .tagline{color:#8f998e;font:italic 13px Georgia,serif}.modepill{border:1px solid #48584f;border-radius:2px;padding:7px 9px;color:#b8c5b3;font-size:9px;letter-spacing:.12em;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(270px,325px) minmax(420px,1fr) minmax(272px,324px);min-height:calc(100vh - 61px)}.side{background:#171512;padding:26px 23px;min-width:0;display:flex;flex-direction:column;gap:20px}.left{border-right:1px solid var(--edge)}.right{border-left:1px solid var(--edge);background:#1d1a17}.title{font:normal clamp(33px,2.9vw,44px)/.98 Georgia,'Times New Roman',serif;letter-spacing:-.045em;color:#ebece1;margin:8px 0 16px}.title em{color:#b5c3b9;font-style:italic}.description{color:#9da8a0;font-size:12px;line-height:1.77;margin:0}.rule{height:1px;background:var(--edge)}.question{background:#1c231f;border:1px solid #4a574d;padding:13px}.question textarea{width:100%;min-height:137px;resize:vertical;background:transparent;border:0;color:#f1f0e8;outline:none;padding:9px 0;font-size:14px;line-height:1.5}.question textarea::placeholder{color:#737b74}.fieldtop{display:flex;justify-content:space-between;color:#aeb7aa;font-size:10px;letter-spacing:.1em}.suggestion{border-left:2px solid #98b7a3;background:#19231d;color:#aebdb2;padding:12px 13px;font-size:11px;line-height:1.6}.suggestion b{display:block;color:#dfd9b7;font-size:10px;letter-spacing:.12em;margin-bottom:4px}.actions{display:grid;gap:8px;margin-top:12px}.action{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;border:1px solid #505c51;background:#202923;color:#d8dfd2;padding:14px 12px;transition:background .2s;letter-spacing:.05em;font-size:11px}.action:hover{background:#303d35}.action.primary{color:#191d19;background:#dbcbb6;border-color:#dbcbb6;font-weight:700}.action.primary:hover{background:#eee0c9}.action span:last-child{color:inherit;opacity:.7}.softbutton{border:1px solid #48584d;padding:10px 11px;background:#1b211d;color:#bcc8b8;font-size:10px;letter-spacing:.1em;text-align:left}.softbutton:hover{background:#2c352f}.smallnote{font-size:10px;color:#8c958c;line-height:1.7}.status{min-height:18px;color:#bdccbc;font-size:11px;line-height:1.5}.status.error{color:#ffb4a3}
+.stage{background:radial-gradient(ellipse at 50% 40%,#514a3d 0%,#211f1a 56%,#0c0b0a 100%);min-height:960px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:72px 16px 96px}.stage::after{position:absolute;inset:0;pointer-events:none;content:"";background:repeating-linear-gradient(to bottom,transparent 0,transparent 4px,#e1e1d308 5px);mix-blend-mode:screen;z-index:8}.stage::before{position:absolute;content:"";inset:0;background:linear-gradient(90deg,#0b1010 0%,transparent 12%,transparent 88%,#0b1010 100%);z-index:5;pointer-events:none}.stagecaption{position:absolute;left:22px;top:21px;font-size:10px;letter-spacing:.18em;color:#cdd0c7;z-index:10}.stagecaption.rightcap{left:auto;right:22px;text-align:right}.specimen{width:min(100%,605px);aspect-ratio:678 / 1024;position:relative;flex:none;isolation:isolate;overflow:hidden;background:#1b1a17;box-shadow:0 0 80px #0b0a07b0,0 0 0 1px #c7bda22b}.specimen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;transition:filter 600ms;filter:saturate(.70) contrast(1.12) brightness(.78)}.specimen canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:4;pointer-events:none}.specimen .permanent-film{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 51% 84%,transparent 20%,#130f0b4a 83%),linear-gradient(0deg,#100e0b50,transparent 19%)}.specimen.shudder{animation:shudder 480ms cubic-bezier(.3,0,.5,1)}.specimen.shudder img{filter:saturate(.82) contrast(1.4) brightness(1.18)}@keyframes shudder{0%,100%{transform:translate(0,0)}10%{transform:translate(-7px,0)}25%{transform:translate(4px,4px)}40%{transform:translate(-4px,-2px)}58%{transform:translate(6px,1px)}85%{transform:translate(-1px,0)}}.corner{position:absolute;width:21px;height:21px;z-index:5;pointer-events:none;border-color:#bbc2a77c;border-style:solid}.tl{top:7px;left:7px;border-width:1px 0 0 1px}.tr{top:7px;right:7px;border-width:1px 1px 0 0}.bl{bottom:7px;left:7px;border-width:0 0 1px 1px}.br{bottom:7px;right:7px;border-width:0 1px 1px 0}.stagequote{position:absolute;left:25px;bottom:30px;z-index:10;font:italic 20px/1.25 Georgia,serif;color:#e5e6d9;max-width:290px}.stagemeta{position:absolute;right:24px;bottom:28px;color:#acb5a7;font-size:9px;letter-spacing:.13em;text-align:right;z-index:10;line-height:1.8}
+.staintag{display:flex;align-items:center;gap:8px;color:#dae3dc;font-size:10px;letter-spacing:.1em}.staintag::before{content:"";height:7px;width:7px;border:1px solid #c6e9df;border-radius:50%;box-shadow:0 0 0 2px #829b9216}.bigstat{font:58px/.95 Georgia,serif;letter-spacing:-.07em;margin-top:7px;color:#e9e6d9}.metrics{display:grid;gap:13px}.metric{border-top:1px solid #3d4540;padding:12px 0 0;display:grid;grid-template-columns:26px 1fr auto;align-items:start;gap:10px}.metric .symbol{font-size:19px}.metric b{font-size:10px;letter-spacing:.14em;color:#e4e2d6;font-weight:500}.metric p{color:#8e9c92;font-size:10px;margin:4px 0 0;line-height:1.4}.metric .number{font:23px Georgia,serif;color:#eae2d6;text-align:right;white-space:nowrap}.metric .number small{font:10px Arial;color:#b5b4a8}.keybox{background:#171d1a;border:1px solid #3a473d;padding:12px;color:#a7b4a8;font-size:11px;line-height:1.7}.accumulator{display:flex;flex-direction:column;gap:6px}.accumrow{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #354039;padding:6px 0;font-size:11px;color:#b1bdb0}.accumrow strong{font-size:10px;letter-spacing:.08em;font-weight:500;color:#e3d2c0}.reply{white-space:pre-wrap;overflow:auto;max-height:175px;font-size:12px;line-height:1.7;color:#bdc8bc;overflow-wrap:anywhere}.reply:empty:before{content:'No answer yet. The body waits.';color:#78867b;font-style:italic}.trace{max-height:120px;overflow:auto;display:grid;gap:8px}.traceitem{border-left:2px solid #7a897a;padding:0 0 0 9px;color:#b7c0b5;font-size:10px}.traceitem b{color:#e5d6bf}.wtest{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wtest button{background:#212a25;color:#e0ded0;border:1px solid #506155;padding:10px 7px;font-size:10px;letter-spacing:.09em}.wtest button:hover{background:#36483e}.wtest .waterdemo{border-color:#93b6ae;color:#d4e9e3}
+@media(max-width:1280px){.layout{grid-template-columns:minmax(250px,300px) minmax(400px,1fr)}.right{grid-column:1/-1;border-left:0;border-top:1px solid var(--edge);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.right>div{min-width:0}.stage{min-height:900px}}@media(max-width:780px){header{padding:14px;flex-wrap:wrap}header .tagline{display:none}.layout{display:flex;flex-direction:column}.side{padding:22px 18px}.stage{order:-1;min-height:0;padding:59px 0 80px}.specimen{width:min(100%,500px)}.right{display:flex}.stagequote{font-size:16px;bottom:16px;left:16px}.stagemeta{right:16px;bottom:16px;font-size:8px}.title{font-size:35px}}@media(prefers-reduced-motion:reduce){.specimen.shudder{animation:none}.specimen img{transition:none}}
+
+/* V3: creaking fable, paper-and-ink atmosphere; no glossy sci-fi dashboard */
+body{background:#14110e;color:#d1c8b5;background-image:repeating-linear-gradient(90deg,transparent 0,transparent 101px,#cfc4ae05 102px)}
+header,.side{background-image:linear-gradient(130deg,#c7b8a707,transparent 55%),repeating-linear-gradient(0deg,transparent 0,transparent 67px,#c2b9a404 68px)}
+.stage:before{background:linear-gradient(90deg,#15120f 0,transparent 17%,transparent 82%,#15120f 100%)}
+.stage:after{background:repeating-linear-gradient(0deg,transparent 0,transparent 5px,#b8b09a07 6px)}
+.stagecaption,.stagemeta,.eyebrow{color:#b8ac97}
+.suggestion,.keybox{background:#25211b;border-color:#564e40;color:#beb3a0}
+.metric{border-color:#4c4338}.metric p,.smallnote,.description{color:#aaa08e}
+.action.primary{background:#393126;border-color:#8d7658;color:#ebdecb}
+.action,.softbutton,.wtest button{background:#28241f;border-color:#5a4f40;color:#d5c9b5}
+.action:hover,.softbutton:hover,.wtest button:hover{background:#40372c}
+.specimen{filter:sepia(.12);border:1px solid #6c605128}
+.specimen img{filter:saturate(.72) contrast(1.12) brightness(.78)}
+.stagequote{color:#e1d1b8;text-shadow:0 2px 5px #090807}
+.mutationstatus{margin-top:19px;color:#c7b79b;font:11px Georgia,serif;letter-spacing:.16em}
+.mutationTrack{height:2px;background:#5a5040;margin-top:9px;width:100%;overflow:hidden}
+.mutationTrack i{display:block;background:#cbb491;height:100%;width:0;transition:width .8s ease}
+.wtest{grid-template-columns:1fr 1fr}.wtest .mutationDemo{grid-column:1/-1;border-color:#8d7154;color:#dec7a2;letter-spacing:.16em}
+@media(max-width:780px){.mutationstatus{margin-top:11px}}
+</style>
+</head>
+<body>
+<header><div class="brand">EQ / LAS <span class="separator">—</span> ECOLOGICAL HOST 003</div><div class="tagline">The machine is invisible. The body pays.</div><div class="modepill" id="modePill">CHECKING CONNECTION</div></header>
+<main class="layout">
+<aside class="side left">
+  <section><div class="eyebrow">An uncomfortable interaction / 01</div><h1 class="title">Every Question<br><em>Leaves a Scar.</em></h1><p class="description">Not AI’s skin. A borrowed ecological host: moss, roots, broken membranes and obsolete circuits pressed into one anonymous body. Each question alters its anatomy.</p></section>
+  <div class="rule"></div>
+  <section><div class="eyebrow" style="margin-bottom:12px">Your question / 02</div><div class="question"><div class="fieldtop"><span>MAKE A DEMAND</span><span id="charCount">0 CHAR</span></div><textarea id="prompt" maxlength="2500" placeholder="Ask something ordinary…">Why do data centers need cooling?</textarea></div></section>
+  <section><div class="eyebrow" style="margin-bottom:12px">A moment of friction / 03</div><div class="suggestion" id="suggestion"><b>ALTERNATIVE PATH</b>Could this question be asked differently?</div><div class="actions"><button class="action primary" id="askBtn"><span>ASK AI AS WRITTEN</span><span>01 ↗</span></button><button class="action" id="rewriteBtn"><span>REWRITE & ASK AI</span><span>02 ↗</span></button><button class="action" id="searchBtn"><span>USE SEARCH INSTEAD</span><span>03 ↗</span></button></div><p id="status" class="status" aria-live="polite"></p></section>
+  <div class="rule"></div>
+  <section><div class="eyebrow" style="margin-bottom:12px">Conduct the experiment / 04</div><div class="wtest"><button id="demoBtn">INFLICT ALL THREE TRACES</button><button class="waterdemo" id="waterBtn">TEST WATER / RESIDUE</button><button id="mutateBtn" class="mutationDemo">ADVANCE MUTATION × 3</button></div><div style="display:grid;gap:7px;margin-top:8px"><button class="softbutton" id="clearBtn">CLEAR THE CONVERSATION ↗</button><button class="softbutton" id="resetBtn">RESET THE ARTWORK ↺</button></div><p class="smallnote">Clear the answer: the scars stay. Reset the artwork: the on-screen evidence disappears, but no real-world impact is reversed.</p></section>
+  <p class="smallnote" style="margin-top:auto">A NON-SCIENTIFIC ART EXPERIMENT. BODY CHANGES ARE EXPRESSIVE METAPHORS, NOT MEASUREMENTS OF PHYSICAL DAMAGE.</p>
+</aside>
+<section class="stage" aria-label="Dark anonymous ecological silhouette suspended among trees and machines, with embedded roots, moss, tangled cables and circuit boards. Subtle translucent water residue, large carbon pieces and cumulative mutation alter the figure.">
+ <div class="stagecaption">SPECIMEN / THE BORROWED BODY</div><div class="stagecaption rightcap" id="stageCondition">CONDITION: UNMARKED</div>
+ <div class="specimen" id="specimen"><img src="assets/host_dark.webp" alt="An anonymous shadow-headed ecological host made from root systems, moss, translucent membrane, old circuit boards and hanging copper cables"/><div class="permanent-film"></div><canvas id="scarCanvas" aria-hidden="true"></canvas><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i></div>
+ <div class="stagequote" id="stageQuote">“Every answer has<br>a material afterlife.”</div><div class="stagemeta">ϟ NEURAL BURN / ◉ MOISTURE / ◼ CARBON<br>NOT A REAL-TIME PHYSICAL SENSOR</div>
+</section>
+<aside class="side right">
+ <div><div class="eyebrow">The visible aftermath</div><div class="bigstat" id="scarCounter">00</div><div class="staintag">INTERACTIONS WITH THIS BODY</div><div class="mutationstatus" id="mutationStatus">MUTATION 0 / DORMANT</div><div class="mutationTrack"><i id="mutationBar"></i></div></div>
+ <div><div class="eyebrow" style="margin-bottom:10px">This request's resource figures</div><div class="metrics"><div class="metric"><span class="symbol" style="color:#ffb67e">ϟ</span><div><b>ELECTRICITY</b><p>nerve pulses + permanent burn traces</p></div><div class="number"><span id="energyVal">—</span> <small>Wh</small></div></div><div class="metric"><span class="symbol" style="color:#c8e5df">◉</span><div><b>WATER</b><p>vapor + irregular translucent residues</p></div><div class="number"><span id="waterVal">—</span> <small>mL</small></div></div><div class="metric"><span class="symbol" style="color:#d7d3c7">⬟</span><div><b>CARBON</b><p>large black fragments + exposed tissue</p></div><div class="number"><span id="carbonVal">—</span> <small>g</small></div></div></div></div>
+ <div class="keybox" id="sourceNote">This figure is an artwork. The display will distinguish fictional demo values, EcoLogits estimates and public reference averages. The body response is an artistic mapping, not a physical portrait of server damage.</div>
+ <div><div class="eyebrow" style="margin-bottom:6px">Accumulation that cannot be undone</div><div class="accumulator"><div class="accumrow"><span>BRANCHED BURN PATHS</span><strong id="burnCount">0</strong></div><div class="accumrow"><span>SEMI-TRANSPARENT WATERMARKS</span><strong id="waterCount">0</strong></div><div class="accumrow"><span>CARBON SHARDS</span><strong id="carbonCount">0</strong></div></div></div>
+ <div><div class="eyebrow" style="margin-bottom:8px">AI reply</div><div class="reply" id="reply"></div></div>
+ <div><div class="eyebrow" style="margin-bottom:8px">Interaction diary</div><div class="trace" id="timeline"><span class="smallnote">No trace yet.</span></div></div>
+ <p class="smallnote" id="modeInfo">Loading local connection status…</p>
+</aside>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2;
+const canvas=$('scarCanvas'),ctx=canvas.getContext('2d'),W=678,H=1024;
+canvas.width=1356;canvas.height=2048;
+const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const host={scars:[],ashes:[],falling:[],steam:[],sparks:[],count:0,logs:[],mode:'standalone',busy:false,lastPulse:0,waterPulse:0};
+function jitter(x){return rand(-x,x)}
+function path(points){ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y)}
+function ellipse(x,y,rx,ry,rot=0){ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,TAU)}
+function createBranch(cx,cy,size){let pts=[{x:cx,y:cy}];let x=cx,y=cy;for(let i=0;i<8;i++){x+=rand(-size*.5,size*.5);y+=rand(size*.16,size*.52);pts.push({x,y})}const secondary=[];for(let j=2;j<7;j+=2){let b=[{...pts[j]}];let xx=pts[j].x, yy=pts[j].y;for(let k=0;k<3;k++){xx+=rand(-size*.62,size*.64);yy+=rand(-size*.1,size*.32);b.push({x:xx,y:yy})}secondary.push(b)}return {pts,secondary,width:rand(1.2,2.5),born:performance.now()}}
+function createStain(x,y,s=1){let base=rand(45,88)*s;return{x,y,rx:base,ry:base*rand(.6,1.4),ang:rand(-.6,.6),phase:rand(0,TAU),sp:rand(1,4),dots:Array.from({length:30},()=>({a:rand(0,TAU),d:rand(.25,1.2),r:rand(.8,4)})),born:performance.now()}}
+function createPatch(x,y,s=1){return{x,y,r:rand(42,82)*s,rot:rand(0,TAU),vertices:Array.from({length:13},(_,i)=>({a:i/13*TAU,r:rand(.7,1.3)})),born:performance.now()}}
+const energyZones=[[209,202],[200,382],[498,286],[418,410],[292,472],[470,590],[344,710],[305,820]],waterZones=[[162,342],[247,410],[385,477],[420,595],[492,708],[333,784],[265,890]],carbonZones=[[501,633],[362,760],[248,843],[410,527],[513,352],[230,633]];
+function generateEvent(m,mode='all'){
+ const energy=mode==='water'?0:Number(m.energy_wh)||0,water=Number(m.water_ml)||0,carbon=mode==='water'?0:Number(m.gwp_gco2)||0;
+ const scale=n=>clamp(Math.log(1+Math.max(n,0)*30)/Math.log(20),.23,1.2);
+ const ev={burns:[],watermarks:[],carbon:[],at:performance.now()};
+ if(energy>0){const n=Math.ceil(2+scale(energy)*3);for(let k=0;k<n;k++){const zone=energyZones[Math.floor(rand(0,energyZones.length))];ev.burns.push(createBranch(zone[0]+jitter(27),zone[1]+jitter(34),rand(25,45)))}}
+ if(water>0){const n=Math.ceil(2+scale(water)*3);for(let k=0;k<n;k++){const zone=waterZones[Math.floor(rand(0,waterZones.length))];ev.watermarks.push(createStain(zone[0]+jitter(27),zone[1]+jitter(24),rand(.75,1.3)))}for(let k=0;k<24;k++){const zone=waterZones[Math.floor(rand(0,waterZones.length))];host.steam.push({x:zone[0]+jitter(45),y:zone[1]+jitter(24),vx:rand(-.34,.32),vy:rand(-1.5,-.36),r:rand(9,30),age:0,life:rand(60,185)})}host.waterPulse=performance.now()}
+ if(carbon>0){const n=Math.ceil(1+scale(carbon)*2);for(let k=0;k<n;k++){const zone=carbonZones[Math.floor(rand(0,carbonZones.length))];const p=createPatch(zone[0]+jitter(28),zone[1]+jitter(26),rand(1.0,1.55));ev.carbon.push(p);for(let j=0;j<4;j++)host.falling.push({x:p.x+jitter(24),y:p.y+jitter(14),r:rand(18,36),rot:rand(0,TAU),spin:rand(-.06,.06),vx:rand(-2.4,1.9),vy:rand(-3,1.2),p:rand(.7,1.3)})}}
+ host.scars.push(ev);host.lastPulse=performance.now();$('specimen').classList.remove('shudder');void $('specimen').offsetWidth;$('specimen').classList.add('shudder');
+ updateCounters();displayMutation();$('stageCondition').textContent='CONDITION: '+(host.scars.length<3?'FRACTURED':host.scars.length<7?'COMPROMISED':'HEAVILY ALTERED');$('stageQuote').innerHTML=host.scars.length<2?'“A single question<br>has a material afterlife.”':'“You deleted the conversation,<br>not its cost.”';
+}
+function updateCounters(){const tally=host.scars.reduce((a,e)=>{a[0]+=e.burns.length;a[1]+=e.watermarks.length;a[2]+=e.carbon.length;return a},[0,0,0]);$('burnCount').textContent=tally[0];$('waterCount').textContent=tally[1];$('carbonCount').textContent=tally[2];}
+function drawBurn(b,now){
+ // A fast involuntary flash, followed by branching permanent charcoal veins.
+ const bright=clamp(1-(now-b.born)/450,0,1),fade=clamp((now-b.born)/380,0,1);
+ for(const points of [b.pts,...b.secondary]){
+  path(points);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=`rgba(103,79,61,${.48*fade})`;ctx.lineWidth=b.width*4.2;ctx.stroke();
+  path(points);ctx.strokeStyle=`rgba(6,6,5,${.94*fade})`;ctx.lineWidth=b.width*2.5;ctx.stroke();
+  if(bright){ctx.save();ctx.shadowColor='#cf9764';ctx.shadowBlur=14;path(points);ctx.strokeStyle=`rgba(238,168,96,${bright*.82})`;ctx.lineWidth=1.6;ctx.stroke();ctx.restore()}
+ }
+}
+function drawStain(st,now){
+ const emerge=clamp((now-st.born)/1900,0,1);
+ ctx.save();ctx.translate(st.x,st.y);ctx.rotate(st.ang);ctx.globalAlpha=emerge;
+ const boundary=[];for(let i=0;i<=96;i++){const t=i/96*TAU,rough=1+.13*Math.sin(5*t+st.phase)+.09*Math.sin(11*t+st.phase*1.2)+.045*Math.cos(27*t);boundary.push({x:Math.cos(t)*st.rx*rough,y:Math.sin(t)*st.ry*rough})}
+ // A WATERMARK IS A DIFFUSE MOISTURE LOSS, NOT A WHITE OUTLINED CIRCLE.
+ ctx.save();path(boundary);ctx.closePath();ctx.clip();
+ const m=ctx.createRadialGradient(-st.rx*.25,-st.ry*.14,4,0,0,st.rx*1.5);
+ m.addColorStop(0,'rgba(187,181,155,.19)');m.addColorStop(.50,'rgba(192,190,169,.12)');m.addColorStop(.85,'rgba(78,74,60,.23)');m.addColorStop(1,'rgba(89,85,71,.02)');
+ ctx.fillStyle=m;ctx.fillRect(-st.rx*2,-st.ry*2,st.rx*4,st.ry*4);
+ // Uneven washed-away membrane, granular absorption rather than a contour.
+ for(const d of st.dots){const rr=.35+.65*d.d,px=Math.cos(d.a)*st.rx*rr,py=Math.sin(d.a)*st.ry*rr;ctx.fillStyle=d.d>.6?'rgba(198,194,172,.20)':'rgba(37,34,27,.18)';ctx.beginPath();ctx.ellipse(px,py,d.r*(1+d.d),d.r*(.4+d.d),d.a,0,TAU);ctx.fill()}
+ ctx.restore();
+ // Narrow liquid trails seep down with soft transparency, no bright stroke.
+ for(let k=0;k<2;k++){const x=st.rx*(-.30+k*.48),y=st.ry*.55,len=st.ry*(.55+k*.55);const trail=ctx.createLinearGradient(x,y,x+3,y+len);trail.addColorStop(0,'rgba(166,163,148,.24)');trail.addColorStop(1,'rgba(95,93,83,0)');ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x-5,y+len*.34,x+8,y+len*.78,x+4,y+len);ctx.strokeStyle=trail;ctx.lineWidth=3.2+k*1.7;ctx.stroke()}
+ ctx.restore()
+}
+function randCached(x){return .5+.35*(.5+.5*Math.sin(x*5.4))}
+function drawCarbon(p,now){
+ const alpha=clamp((now-p.born)/650,0,1);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=alpha;
+ // Oversized black carbon crust with rocky facets and a jagged chipped boundary.
+ ctx.beginPath();p.vertices.forEach((v,i)=>{const x=Math.cos(v.a)*p.r*v.r,y=Math.sin(v.a)*p.r*v.r;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();
+ ctx.shadowColor='#000';ctx.shadowBlur=17;ctx.fillStyle='#070706';ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(91,82,66,.52)';ctx.lineWidth=2.6;ctx.stroke();ctx.clip();
+ // Fixed per-patch rock facets (no frame-to-frame flicker).
+ for(let i=0;i<42;i++){
+   const sx=Math.sin(i*71.2+p.r*3.1),sy=Math.sin(i*53.7+p.rot*25),x=sx*p.r*.82,y=sy*p.r*.78;
+   const rr=2+(i%6)*2.0;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rr,y+rr*.3);ctx.lineTo(x+rr*.42,y-rr*1.4);ctx.closePath();
+   ctx.fillStyle=i%5===0?'rgba(138,132,116,.32)':i%3===0?'rgba(79,72,59,.27)':'rgba(38,36,31,.26)';ctx.fill();
+ }
+ for(let i=0;i<9;i++){
+  const x=Math.sin(i*7.5+p.r)*p.r*.63,y=Math.cos(i*9.2+p.rot)*p.r*.55;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+10+i%3*6,y-5-i%4*8);ctx.lineTo(x+13+i%4*8,y-13-i%5*9);
+  ctx.strokeStyle='rgba(156,145,125,.19)';ctx.lineWidth=.8+(i%3)*.5;ctx.stroke();
+ }
+ ctx.restore()
+}
+function randStatic(seed,r){return Math.sin(seed*74.325+r)*r*.72}
+function drawAsh(){ctx.save();for(let a of host.ashes){ctx.translate(a.x,a.y);ctx.rotate(a.rot);ctx.fillStyle=a.color;ctx.globalAlpha=.88;ctx.beginPath();ctx.moveTo(-a.r,-a.r*.7);ctx.lineTo(a.r*.8,-a.r);ctx.lineTo(a.r*1.2,a.r*.38);ctx.lineTo(-a.r*.5,a.r);ctx.closePath();ctx.fill();ctx.rotate(-a.rot);ctx.translate(-a.x,-a.y)}ctx.restore()}
+function drawSteam(){for(const v of host.steam){const t=v.age/v.life;ctx.save();ctx.globalAlpha=(1-t)*.07;ctx.fillStyle='#c7c1b4';ctx.beginPath();ctx.ellipse(v.x,v.y,v.r*(.7+t*.8),v.r*(1.1+t),0,0,TAU);ctx.fill();ctx.restore()}}
+function drawFalling(){for(const f of host.falling){
+ ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.globalAlpha=.92;
+ // A heavy charcoal fragment, not a glowing star or confetti.
+ ctx.beginPath();for(let k=0;k<7;k++){const a=k/7*TAU,r=f.r*(.75+.20*Math.sin(k*4.1+f.p*6)),x=Math.cos(a)*r,y=Math.sin(a)*r;if(!k)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath();
+ ctx.fillStyle='#080807';ctx.fill();ctx.strokeStyle='rgba(108,101,88,.42)';ctx.lineWidth=1.05;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-f.r*.3,-f.r*.42);ctx.lineTo(f.r*.25,-f.r*.13);ctx.lineTo(f.r*.45,f.r*.26);ctx.strokeStyle='rgba(100,92,78,.35)';ctx.lineWidth=1.3;ctx.stroke();ctx.restore()}}
+// Mutation is a change to the host's silhouette, not merely a decal or score.
+function mutationLevel(){return host.scars.length>=10?4:host.scars.length>=6?3:host.scars.length>=3?2:host.scars.length>=1?1:0}
+function thorn(x,y,angle,length,width,alpha=1){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=alpha;
+ ctx.beginPath();ctx.moveTo(-width*.32,6);ctx.quadraticCurveTo(-width*.6,-length*.5,0,-length);ctx.quadraticCurveTo(width*.38,-length*.43,width*.45,5);ctx.closePath();ctx.fillStyle='#0b0b09';ctx.fill();ctx.strokeStyle='rgba(143,130,110,.42)';ctx.lineWidth=1.4;ctx.stroke();ctx.restore()}
+function tendril(x,y,dx,dy,thick,seed,opacity){ctx.save();ctx.globalAlpha=opacity;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);const cx=x+dx*.15+Math.sin(seed*13)*52,cy=y+dy*.28-38;ctx.bezierCurveTo(cx,cy,x+dx*.81-Math.sin(seed*9)*29,y+dy*.8,x+dx,y+dy);ctx.strokeStyle='#080908';ctx.lineWidth=thick;ctx.stroke();ctx.strokeStyle='rgba(155,130,98,.32)';ctx.lineWidth=Math.max(.8,thick*.16);ctx.stroke();ctx.restore()}
+function drawMutation(now){const level=mutationLevel();if(!level)return;
+ const k=clamp((now-host.lastPulse)/1300,0,1),alpha=.65+.35*k;
+ // I / root tendrils break the existing contour and creep over the torso.
+ for(let i=0;i<level*5;i++){const right=i%2,anchorX=right?505:175,anchorY=340+i*30,dx=(right?1:-1)*(55+(i%5)*26),dy=-35+(i%6)*32;tendril(anchorX,anchorY,dx,dy,3+(i%3)*2,i,alpha*.96)}
+ // II / dry black spines push out of shoulders and the back.
+ if(level>=2){for(let i=0;i<15;i++){const side=i%2?-1:1;const x=side>0?495+(i%4)*18:174-(i%3)*20;const y=310+(i%7)*79;thorn(x,y,side*(.75+(i%4)*.17),42+(i%5)*23,10+(i%4)*4,alpha*.96)}}
+ // III / industrial root cables escape the anatomical boundary.
+ if(level>=3){for(let i=0;i<14;i++){const side=i%2?1:-1;const x=side>0?425:248,y=330+(i%7)*59;tendril(x,y,side*(95+i%5*18),180+(i%4)*55,7+(i%4)*2,i+35,alpha)}
+ // Opaque occlusion closes over the host face; avoid recognizable human features.
+ ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#070706';ctx.beginPath();ctx.ellipse(274,261,105,115,-.13,0,TAU);ctx.fill();ctx.restore()}
+ // IV / a new silhouette of shredded black ecology and machine splinters.
+ if(level>=4){for(let i=0;i<32;i++){const a=i/32*TAU,rx=320+Math.sin(i*7)*23,ry=460+Math.cos(i*4)*37,x=335+Math.cos(a)*rx*.62,y=500+Math.sin(a)*ry*.48;thorn(x,y,a+Math.PI/2,48+(i%7)*18,10+(i%4)*4,.8)}
+ for(let i=0;i<18;i++)tendril(280+(i%5)*29,205+(i%7)*30,Math.sin(i*3)*115,-90-i*9,3+(i%3)*2,i+92,.92)}
+}
+function displayMutation(){const l=mutationLevel(),names=['DORMANT','ROOTS AWAKEN','OUTER SHELL BREAKS','CABLES ESCAPE','NEW ANATOMY'];$('mutationStatus').textContent='MUTATION '+String(l).padStart(2,'0')+' / '+names[l];$('mutationBar').style.width=(l/4*100)+'%';$('specimen').dataset.mutation=l}
+function animate(now){ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,W,H);
+ for(let s of host.scars){for(let p of s.carbon)drawCarbon(p,now);for(let b of s.burns)drawBurn(b,now);for(let st of s.watermarks)drawStain(st,now)}
+ drawMutation(now);drawAsh();drawFalling();drawSteam();
+ if(!reduced){for(let i=host.steam.length-1;i>=0;i--){let v=host.steam[i];v.age++;v.x+=v.vx+Math.sin(now/900+i)*.23;v.y+=v.vy;if(v.age>v.life)host.steam.splice(i,1)}for(let i=host.falling.length-1;i>=0;i--){let f=host.falling[i];f.x+=f.vx;f.vy+=.16;f.y+=f.vy;f.rot+=f.spin;if(f.y>962){host.ashes.push({...f,y:rand(952,1015),r:f.r*.62,color:f.p>.95?'#151512':'#403b32'});host.falling.splice(i,1)}}}
+ requestAnimationFrame(animate)}requestAnimationFrame(animate);displayMutation();
+function displayMetric(x,d){return x===null||x===undefined||!Number.isFinite(Number(x))?'—':Number(x).toFixed(d)}
+function setMetrics(m,source,note){$('energyVal').textContent=displayMetric(m.energy_wh,4);$('waterVal').textContent=displayMetric(m.water_ml,3);$('carbonVal').textContent=displayMetric(m.gwp_gco2,4);$('sourceNote').textContent='DATA SOURCE: '+String(source).replaceAll('-',' ').toUpperCase()+'. '+(note||'')}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function record(route,prompt){host.count++;$('scarCounter').textContent=String(host.count).padStart(2,'0');host.logs.unshift({route,prompt});$('timeline').innerHTML=host.logs.slice(0,8).map(l=>`<div class="traceitem"><b>${escapeHTML(l.route)}</b><div>${escapeHTML(l.prompt.slice(0,80))}</div></div>`).join('')}
+function message(s,error=false){$('status').textContent=s;$('status').classList.toggle('error',error)}
+function isSimple(q){return /\b(what is the capital|how many cm|convert|who is the|definition of|when was|what time|weather|population of)\b/i.test(q)}
+function updateSuggestion(){const q=$('prompt').value.trim();$('charCount').textContent=q.length+' CHAR';$('suggestion').innerHTML=isSimple(q)?'<b>SEARCH MAY BE ENOUGH</b>This looks like a factual lookup. Consider a normal search. A search also consumes resources; this artwork does not measure them.':'<b>REPHRASE OR REFLECT</b>Specify the format and length of your answer. A focused request may avoid unnecessary output, though lower energy is not guaranteed.'}
+$('prompt').addEventListener('input',updateSuggestion);updateSuggestion();
+function shorten(q){let x=q.replace(/\b(could you please|would you kindly|I would like you to|please help me|if possible)\b/gi,'').replace(/\s+/g,' ').trim();return x.length<8||x===q.trim()?'Answer concisely: '+q.trim():x}
+function busy(v){host.busy=v;for(let id of ['askBtn','rewriteBtn','searchBtn'])$(id).disabled=v}
+/* Static hosting (no app.py): same labelled demo replies as demo_response() in app.py */
+function offlineDemo(prompt){const q=prompt.toLowerCase();let reply;if(q.includes('capital')&&q.includes('iceland'))reply='The capital of Iceland is Reykjavík. A regular search can answer this quick fact without an AI chat.';else if(q.includes('cool')||q.includes('heat')||q.includes('data center'))reply='Servers turn electrical energy into heat. Data centers must move that heat away using cooling equipment, which can also consume electricity and water.';else if(q.includes('story'))reply='A server room began to hum. Behind its seamless answers, the machines exhaled warmth into the night. Someone finally noticed.';else reply='This is a simulated response. No AI model was asked on this public version of the artwork.';const tokens=Math.max(12,Math.round((prompt.length+reply.length)/4)),e=.08+tokens*.0012;return{reply,metrics:{energy_wh:e,water_ml:e*1.8,gwp_gco2:e*.18},source:'demo-simulation',source_note:'Fictional values for all three visual channels (electricity, water, carbon); NOT physical measurements or a scientific per-prompt estimate.',mode:'demo'}}
+async function ask(rewrite){const original=$('prompt').value.trim();if(!original){message('Enter a question first.',true);return}const q=rewrite?shorten(original):original;if(rewrite&&!confirm('Send this rewritten prompt?\n\n'+q))return;busy(true);message('The ecological host receives your demand…');try{let data;if(host.mode==='standalone'){data=offlineDemo(q)}else{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q,version:rewrite?'rewritten':'original'})});data=await r.json();if(!r.ok)throw Error(data.detail||'Request failed')}const m=data.metrics||{};$('reply').textContent=data.reply||'No response';setMetrics(m,data.source||'unknown',data.source_note||'');generateEvent(m);record(rewrite?'REWRITTEN AI':'ASKED AI',q);message(data.mode==='demo'?'This was a simulated interaction, with fictional values and visible body changes.':'AI answered. These visual traces are metaphors based on the displayed estimates.')}catch(e){message('Request failed: '+e.message+'. You can test the artwork with the demo buttons.',true)}finally{busy(false)}}
+$('askBtn').onclick=()=>ask(false);$('rewriteBtn').onclick=()=>ask(true);
+$('searchBtn').onclick=()=>{const q=$('prompt').value.trim();if(!q){message('Enter a question first.',true);return}record('USED SEARCH',q);$('reply').textContent='You chose ordinary search. This is not proof of zero impact; the search footprint is simply not measured by this piece.';setMetrics({energy_wh:null,water_ml:null,gwp_gco2:null},'not measured','Search consumes resources too. No AI-request scar is generated for this route.');message('Opening a search page. No AI inference scar for this choice.');window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener,noreferrer')};
+function demo(waterOnly=false){const m=waterOnly?{energy_wh:0,water_ml:rand(.35,.85),gwp_gco2:0}:{energy_wh:rand(.16,.52),water_ml:rand(.3,.9),gwp_gco2:rand(.025,.095)};generateEvent(m,waterOnly?'water':'all');setMetrics(m,'fictional visual demonstration','These values are invented to test the artwork and are not measurements or research estimates.');record(waterOnly?'WATER STAIN DEMO':'ALL SCARS DEMO',waterOnly?'No AI call: watermark-only effect':'No AI call: electricity / water / carbon effects');$('reply').textContent=waterOnly?'Moisture seeps into the membrane and leaves a diffuse translucent stain. No outline, no pristine surface.':'This is a fictional visual demonstration. No AI request was sent. The changing anatomy is an artistic metaphor.';message('Artistic demonstration completed. No AI inference took place.')}
+$('demoBtn').onclick=()=>demo(false);$('waterBtn').onclick=()=>demo(true);$('mutateBtn').onclick=()=>{for(let i=0;i<3;i++)demo(false)};
+$('clearBtn').onclick=()=>{$('reply').textContent='';message('The answer disappeared. Watermarks, electric scars, and ash remain.');$('stageQuote').innerHTML='“You deleted the conversation,<br>not its cost.”'};
+$('resetBtn').onclick=()=>{if(!confirm('Reset the visible artwork and interaction record?'))return;host.scars=[];host.ashes=[];host.falling=[];host.steam=[];host.logs=[];host.count=0;$('scarCounter').textContent='00';$('reply').textContent='';$('timeline').innerHTML='<span class="smallnote">No trace yet.</span>';['energyVal','waterVal','carbonVal'].forEach(id=>$(id).textContent='—');$('sourceNote').textContent='Artwork reset. Any real-world energy that may have been used has not been undone.';$('stageCondition').textContent='CONDITION: UNMARKED';displayMutation();$('stageQuote').innerHTML='“Every answer has<br>a material afterlife.”';updateCounters();message('Artwork reset. This is a visual reset, not an environmental reversal.')};
+async function check(){try{let r=await fetch('/api/status');if(!r.ok)throw Error('offline');let j=await r.json();host.mode=j.mode;$('modePill').textContent=j.mode==='live'?'LIVE AI / ESTIMATES':'OFFLINE / SIMULATION';$('modeInfo').textContent=j.mode==='live'?'AI replies can be live, but resource figures are EcoLogits estimates or public reference context, never direct hardware readings.':'Offline: replies and resource numbers are fictional classroom demonstrations.'}catch(e){host.mode='standalone';$('modePill').textContent='ARTWORK / STANDALONE';$('modeInfo').textContent='Public demo: replies and resource numbers are fictional. No AI request is sent.'}}check();
+})();
+</script>
+</body>
+</html>
