@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hover &amp; Press: a four-sensor synth</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <p class="kicker">Final project · ESP32 + Processing</p>
+  <h1>Hover &amp; Press</h1>
+  <p class="lead">A small synthesizer you play with two hands: one hand presses notes,
+    the other hovers in the air to move the pitch and pushes a joystick to shape the tone.
+    Four sensors send their readings from an ESP32 to a Processing sketch, which makes
+    both the sound and the picture.</p>
+  <img src="images/screen-sharp.png" alt="The Processing screen while playing: four glowing squares in cyan, violet, pink and amber with a square wave running through them">
+</header>
+
+<main>
+
+<section>
+  <h2>Demo</h2>
+  <div class="video">
+    <iframe src="https://www.youtube.com/embed/ID-lqus4dyc"
+      title="Hover &amp; Press demo video"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen></iframe>
+  </div>
+  <p class="video-link"><a href="https://youtu.be/ID-lqus4dyc">Watch on YouTube</a></p>
+</section>
+
+<section>
+  <h2>The idea</h2>
+  <p>In class we built a keyboard synth in Processing: a sine and a square oscillator,
+    an envelope and a low-pass filter, with a joystick changing two of its settings.
+    The notes still came from the computer keyboard. For the final I moved the whole
+    instrument off the keyboard, so that every part of the sound is played from the ESP32.</p>
+
+  <div class="cards">
+    <div class="card">
+      <h3>Who is it for?</h3>
+      <p>Anyone, not only me. The notes are locked to a pentatonic scale, so there are
+        no wrong notes and someone who has never played an instrument can make it sound fine.</p>
+    </div>
+    <div class="card">
+      <h3>Solo or group?</h3>
+      <p>Solo. An early idea used a CO2 sensor you breathe on, but breath is slow and
+        hard to control, and it needed a second person. Everything here fits under two hands.</p>
+    </div>
+    <div class="card">
+      <h3>Genre</h3>
+      <p>Slow, ambient electronic sound: soft plucked notes over a low drone,
+        rather than something rhythmic and exact.</p>
+    </div>
+    <div class="card">
+      <h3>Layout</h3>
+      <p>Buttons sit together for the left hand. The joystick is at the far end for the
+        right hand, with the knob between them because it is set once and left alone.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Four sensors, four jobs</h2>
+  <p>I tried to give each sensor the job that matches how it feels to use.</p>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Sensor</th><th>What the hand does</th><th>Sound</th><th>Picture</th><th>Why this sensor</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="dot c1"></span>4 buttons</td>
+        <td>Press</td>
+        <td>Plays one of four notes</td>
+        <td>That orb flashes, throws sparks and a ring</td>
+        <td>A button is either pressed or not, like a note starting</td>
+      </tr>
+      <tr>
+        <td><span class="dot c2"></span>Ultrasonic distance</td>
+        <td>Hover a hand above it</td>
+        <td>Starts a low drone; closer moves the drone and the whole scale up, in 5 steps</td>
+        <td>The row of orbs climbs across six faint lines</td>
+        <td>Height in the air already feels like pitch going up and down</td>
+      </tr>
+      <tr>
+        <td><span class="dot c3"></span>Joystick</td>
+        <td>Push, then let go</td>
+        <td>Left/right: filter, dark to bright. Up/down: release, short to long</td>
+        <td>Colours go from dull to vivid; trails get longer</td>
+        <td>It springs back to the middle, so it suits expression that comes and goes</td>
+      </tr>
+      <tr>
+        <td><span class="dot c4"></span>Knob</td>
+        <td>Turn and leave</td>
+        <td>Wave shape, from soft sine to sharp square</td>
+        <td>The wave line and the orbs turn from round to square</td>
+        <td>It stays where you put it, so it suits a setting you choose once</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <div class="flow">
+    <div class="flow-box"><strong>4 sensors</strong><span>buttons, ultrasonic, joystick, knob</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box"><strong>ESP32</strong><span>reads everything about 40 times a second</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box"><strong>Serial, 115200</strong><span>one line of 8 numbers</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box"><strong>Processing</strong><span>Sound library + drawing</span></div>
+  </div>
+  <p>Each reading is sent as one line of text, eight numbers separated by commas:</p>
+  <pre><code>b1,b2,b3,b4,pitch,joyX,joyY,knob
+0,1,0,0,250,2010,1987,3050</code></pre>
+  <p>The first four are the buttons (1 means pressed), then the distance in millimetres,
+    then the two joystick directions and the knob, each from 0 to 4095. Processing splits
+    the line, ignores anything that does not have exactly eight numbers, and smooths the
+    values before using them so the sound does not jump.</p>
+</section>
+
+<section>
+  <h2>Build process</h2>
+
+  <div class="step">
+    <img src="images/01-first-button.jpg" alt="Breadboard with the ESP32 and four buttons; only the first button is wired with a yellow and a green wire">
+    <div>
+      <h3>1. One button first</h3>
+      <p>I placed the four buttons across the gap in the middle of the breadboard and wired
+        only one, to check the idea before repeating it. Each button uses two legs on
+        opposite corners: one goes to an ESP32 pin, the other to ground. The ESP32's
+        built-in pull-up resistor means no extra resistors are needed.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <img src="images/02-buttons-knob.jpg" alt="All four buttons wired to the ESP32, with the knob placed above them on the breadboard">
+    <div>
+      <h3>2. All four buttons and the knob</h3>
+      <p>The other three buttons follow the same pattern on pins 14, 32, 15 and 33.
+        The pin labels on my board were hidden once it was pushed into the breadboard,
+        so I found the pins by counting from the antenna end. The knob has three legs in
+        three separate rows: 3V, the signal to pin A2, and ground.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <img src="images/04-joystick.jpg" alt="Breadboard with the four buttons, the knob and a blue 2-axis joystick module at the end">
+    <div>
+      <h3>3. The joystick</h3>
+      <p>This joystick module has pins on both sides and two separate power pins, one for
+        each direction (L/R+ and U/D+). Both have to be connected to 3V or one direction
+        stays at zero. The two outputs go to pins A0 and A1.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <img src="images/06-layout.jpg" alt="Top view of the finished breadboard: joystick on the left, then the knob, four buttons, and the ESP32 on the right">
+    <div>
+      <h3>4. Checking every number</h3>
+      <p>Before making any sound I opened the serial monitor and moved each part in turn,
+        watching its number change. This caught wiring mistakes one at a time instead of
+        all at once. The breadboard has two power rails: I kept one at 3V for the sensors
+        and the other at 5V, because the sensors must not be powered from the 5V one.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <img src="images/08-laser-wiring.jpg" alt="Close view of the breadboard with extra orange, purple, yellow and grey wires running to a laser distance module">
+    <div>
+      <h3>5. A sensor that did not work</h3>
+      <p>My first choice for the fourth sensor was a VL53L0X laser distance module.
+        The ESP32 could not find it. I swapped the two data wires and changed the jumper
+        wires, then added a scan to the code that asks every address
+        on the data lines whether anything is there. The answer was "none", so the module
+        itself was not responding.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <img src="images/09-ultrasonic.jpg" alt="The finished breadboard with an ultrasonic distance sensor connected by long orange, purple, yellow and grey wires, lying on the table beside it">
+    <div>
+      <h3>6. Switching to ultrasonic</h3>
+      <p>I replaced the laser with an ultrasonic distance sensor, which keeps the same
+        gesture: a hand hovering in the air. Its readings jump around more than a laser's,
+        so the code takes the middle value of the last three readings before sending it.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Sound</h2>
+  <p>The sound is synthesized live with the Processing Sound library, built on the class
+    example. Each button has its own voice: a sine and a square oscillator, each with an
+    envelope and a low-pass filter. Pressing a button plays both oscillators at the same
+    note; the knob decides how much of each you hear.</p>
+  <ul>
+    <li><strong>Notes:</strong> the four buttons are C, D, E and G. Moving a hand closer to the
+      distance sensor slides the whole set up the pentatonic scale, one step at a time.</li>
+    <li><strong>Drone:</strong> at first the distance sensor only chose which note the next
+      button press would play, so moving a hand changed the picture but not the sound.
+      I added a low sine drone that fades in whenever a hand is over the sensor and follows
+      its height, and made notes that are still ringing follow it too.</li>
+    <li><strong>Filter and release:</strong> the same two settings the joystick controlled in class.
+      The filter changes while a note rings; the release is set at the moment a note starts.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Picture</h2>
+  <p>Every sound setting has one visible counterpart, so you can read what the hands are
+    doing from the screen alone.</p>
+  <div class="pair">
+    <figure>
+      <img src="images/screen-soft.png" alt="Screen with a smooth sine wave line and four round orbs on the lowest line; the cyan and amber orbs are flashing">
+      <figcaption>Soft sine wave, short release, no pitch shift: round orbs on the lowest line, short trails.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/screen-sharp.png" alt="Screen with a square wave line and four square orbs raised to the fourth line, with strong colours and long spark trails">
+      <figcaption>Sharp square wave, long release, pitch up three steps: square orbs three lines higher, vivid colours, long trails.</figcaption>
+    </figure>
+  </div>
+  <p>The first version of the picture was four flat squares with stacked outlines, and it
+    looked muddy. I rebuilt it around soft glows on a dark background, and drew the wave
+    shape as an actual wave so the knob's effect is obvious.</p>
+</section>
+
+<section>
+  <h2>Wiring and code</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Part</th><th>Connections</th></tr></thead>
+    <tbody>
+      <tr><td>4 buttons</td><td>One leg to GPIO 14, 32, 15, 33; the opposite-corner leg to GND</td></tr>
+      <tr><td>Ultrasonic sensor</td><td>VCC to 3V, GND to GND, Trig to GPIO 27, Echo to A4</td></tr>
+      <tr><td>Joystick</td><td>L/R+ and U/D+ to 3V, GND to GND, L/R to A0, U/D to A1</td></tr>
+      <tr><td>Knob</td><td>Outer legs to 3V and GND, middle leg to A2</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="downloads">
+    <a href="code/final_esp32.ino" download>ESP32 code (.ino)</a>
+    <a href="code/final_synth.pde" download>Processing code (.pde)</a>
+  </p>
+</section>
+
+<section>
+  <h2>What I would change</h2>
+  <ul>
+    <li>Mount everything in a box, so the distance sensor always points straight up and
+      the buttons are easier to hit without looking.</li>
+    <li>Add LED strips beside the board as physical level meters for pitch, filter and
+      wave shape. The ESP32 code already drives them; I ran out of time to wire them.</li>
+    <li>Find out why the laser sensor failed, since it gives steadier readings than ultrasonic.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>Built with an Adafruit Feather ESP32, Arduino and Processing.</p>
+</footer>
+
+</body>
+</html>
