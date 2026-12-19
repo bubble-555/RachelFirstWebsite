@@ -286,3 +286,11 @@ footer {
 
 .video-link { margin-bottom: 30px; font-size: 15px; }
 .video-link a { color: var(--cyan); }
+
+/* finished-instrument film */
+video { margin-bottom: 10px; background: #000; }
+.caption { color: var(--muted); font-size: 14.5px; margin: 0 0 28px; }
+
+h3.sub { margin-top: 8px; }
+.step + h3.sub { margin-top: 0; }
+.video-link { margin-bottom: 36px; }
